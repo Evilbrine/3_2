@@ -1,13 +1,15 @@
-const capitalInput = document.getElementById('capitalInput');
+const stationInput = document.getElementById('stationInput');
 const searchBtn = document.getElementById('searchBtn');
 const loading = document.getElementById('loading');
 const error = document.getElementById('error');
 const results = document.getElementById('results');
 const tableBody = document.getElementById('tableBody');
 
-async function searchByCapital(capital) {
-    if (!capital.trim()) {
-        showError('Proszę wpisać nazwę stolicy');
+const NOAA_API_BASE = 'https://www.ncei.noaa.gov/cdo-web/api/v2';
+
+async function searchStations(location) {
+    if (!location.trim()) {
+        showError('Proszę wpisać nazwę lokalizacji');
         return;
     }
 
@@ -15,17 +17,35 @@ async function searchByCapital(capital) {
     showLoading();
 
     try {
-        const response = await fetch(`https://restcountries.com/v3.1/capital/${encodeURIComponent(capital)}`);
+        const response = await fetch(`${NOAA_API_BASE}/stations?limit=1000`, {
+            headers: {
+                'token': import.meta.env.NOAA_TOKEN || ''
+            }
+        });
         
         if (!response.ok) {
-            if (response.status === 404) {
-                throw new Error('Nie znaleziono kraju z tą stolicą');
+            if (response.status === 401) {
+                throw new Error('Błąd autoryzacji - sprawdź token NOAA');
             }
-            throw new Error('Błąd podczas pobierania danych');
+            throw new Error(`Błąd podczas pobierania danych (${response.status})`);
         }
 
-        const countries = await response.json();
-        displayResults(countries);
+        const data = await response.json();
+        
+        if (!data.results || data.results.length === 0) {
+            throw new Error('Nie znaleziono żadnych stacji');
+        }
+        
+        const searchTerm = location.toLowerCase();
+        const filteredStations = data.results.filter(station => 
+            station.name && station.name.toLowerCase().includes(searchTerm)
+        );
+        
+        if (filteredStations.length === 0) {
+            throw new Error(`Nie znaleziono stacji zawierających "${location}"`);
+        }
+        
+        displayResults(filteredStations.slice(0, 50));
     } catch (err) {
         showError(err.message || 'Wystąpił błąd podczas wyszukiwania');
     } finally {
@@ -33,24 +53,28 @@ async function searchByCapital(capital) {
     }
 }
 
-function displayResults(countries) {
+function displayResults(stations) {
     tableBody.innerHTML = '';
 
-    countries.forEach(country => {
+    stations.forEach(station => {
         const row = document.createElement('tr');
         
-        const name = country.name?.common || 'N/A';
-        const capital = country.capital?.[0] || 'N/A';
-        const population = country.population ? country.population.toLocaleString('pl-PL') : 'N/A';
-        const region = country.region || 'N/A';
-        const subregion = country.subregion || 'N/A';
+        const id = station.id || 'N/A';
+        const name = station.name || 'N/A';
+        const latitude = station.latitude ? station.latitude.toFixed(4) : 'N/A';
+        const longitude = station.longitude ? station.longitude.toFixed(4) : 'N/A';
+        const elevation = station.elevation ? station.elevation.toFixed(1) : 'N/A';
+        const mindate = station.mindate || 'N/A';
+        const maxdate = station.maxdate || 'N/A';
 
         row.innerHTML = `
+            <td>${id}</td>
             <td>${name}</td>
-            <td>${capital}</td>
-            <td>${population}</td>
-            <td>${region}</td>
-            <td>${subregion}</td>
+            <td>${latitude}</td>
+            <td>${longitude}</td>
+            <td>${elevation}</td>
+            <td>${mindate}</td>
+            <td>${maxdate}</td>
         `;
 
         tableBody.appendChild(row);
@@ -79,11 +103,11 @@ function hideMessages() {
 }
 
 searchBtn.addEventListener('click', () => {
-    searchByCapital(capitalInput.value);
+    searchStations(stationInput.value);
 });
 
-capitalInput.addEventListener('keypress', (e) => {
+stationInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
-        searchByCapital(capitalInput.value);
+        searchStations(stationInput.value);
     }
 });
