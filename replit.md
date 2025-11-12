@@ -1,7 +1,7 @@
-# NOAA Weather Stations Application
+# NOAA Climate Stations Application
 
 ## Overview
-This is a web application that fetches weather station data from the NOAA Climate Data Online (CDO) API and displays it in a table format. Users can search for weather stations by location name.
+This is a web application that fetches climate station data from the NOAA Climate Data Online (CDO) API and displays it in a table format. The app retrieves all available weather stations from the NOAA API.
 
 ## Project Details
 - **Created**: November 12, 2025
@@ -10,19 +10,17 @@ This is a web application that fetches weather station data from the NOAA Climat
 - **API Documentation**: https://www.ncdc.noaa.gov/cdo-web/webservices/v2
 
 ## Features
-- Search weather stations by location name
+- Load all available NOAA climate stations with one click
 - Display results in a formatted table with:
   - Station ID
-  - Station Name
+  - Name
   - Latitude
   - Longitude
-  - Elevation (meters)
-  - Start Date (earliest data available)
-  - End Date (latest data available)
 - Responsive design with gradient background
-- Error handling for invalid searches
+- Error handling for API failures
 - Loading indicator during API calls
-- Client-side filtering of up to 1000 stations
+- Automatic pagination to retrieve all stations (up to 10,000 for safety)
+- Multiple API requests batched automatically
 
 ## Project Structure
 ```
@@ -49,7 +47,7 @@ This is a web application that fetches weather station data from the NOAA Climat
 - Port 5000 is configured for web preview
 - Host set to 0.0.0.0 for external access
 - allowedHosts enabled to work with Replit's proxy
-- NOAA_TOKEN secret required in Replit Secrets
+- VITE_NOAA_TOKEN secret required in Replit Secrets (Vite requires VITE_ prefix)
 
 ## API Configuration
 The application uses the NOAA CDO Web Services API:
@@ -62,11 +60,17 @@ The application uses the NOAA CDO Web Services API:
 1. Visit: https://www.ncdc.noaa.gov/cdo-web/token
 2. Enter your email address
 3. Receive token instantly via email
-4. Add token to Replit Secrets as `NOAA_TOKEN`
+4. Add token to Replit Secrets as `VITE_NOAA_TOKEN` (note: VITE_ prefix is required)
 
 ## User Guide
-1. Enter a location name in the search box (e.g., New York, Warsaw, London)
-2. Click "Szukaj" (Search) button or press Enter
-3. View weather station information in the table below
-4. Results show up to 50 stations matching your search term
-5. Data includes station coordinates, elevation, and data availability dates
+1. Click "Pobierz wszystkie stacje" (Load all stations) button
+2. Wait for the data to load (may take 10-30 seconds for all stations)
+3. View climate station information in the table below
+4. Results show all available stations from the NOAA database (up to 10,000)
+5. Data includes station ID, name, latitude, and longitude
+
+## Technical Notes
+- The app uses pagination to fetch all stations from NOAA API
+- Each page contains up to 1000 stations
+- Multiple API requests are made automatically until all data is retrieved
+- Safety limit set at 10,000 stations to prevent excessive requests

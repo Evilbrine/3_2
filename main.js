@@ -1,5 +1,4 @@
-const stationInput = document.getElementById('stationInput');
-const searchBtn = document.getElementById('searchBtn');
+const loadBtn = document.getElementById('loadBtn');
 const loading = document.getElementById('loading');
 const error = document.getElementById('error');
 const results = document.getElementById('results');
@@ -7,47 +6,59 @@ const tableBody = document.getElementById('tableBody');
 
 const NOAA_API_BASE = 'https://www.ncei.noaa.gov/cdo-web/api/v2';
 
-async function searchStations(location) {
-    if (!location.trim()) {
-        showError('Proszę wpisać nazwę lokalizacji');
-        return;
-    }
-
+async function loadAllStations() {
     hideMessages();
     showLoading();
 
     try {
-        const response = await fetch(`${NOAA_API_BASE}/stations?limit=1000`, {
-            headers: {
-                'token': import.meta.env.NOAA_TOKEN || ''
-            }
-        });
-        
-        if (!response.ok) {
-            if (response.status === 401) {
-                throw new Error('Błąd autoryzacji - sprawdź token NOAA');
-            }
-            throw new Error(`Błąd podczas pobierania danych (${response.status})`);
-        }
+        let allStations = [];
+        let offset = 1;
+        const limit = 1000;
+        let hasMore = true;
 
-        const data = await response.json();
+        while (hasMore) {
+            const response = await fetch(`${NOAA_API_BASE}/stations?limit=${limit}&offset=${offset}`, {
+                headers: {
+                    'token': import.meta.env.VITE_NOAA_TOKEN || ''
+                }
+            });
+            
+            if (!response.ok) {
+                if (response.status === 401) {
+                    throw new Error('Błąd autoryzacji - sprawdź token VITE_NOAA_TOKEN');
+                }
+                throw new Error(`Błąd podczas pobierania danych (${response.status})`);
+            }
+
+            const data = await response.json();
+            
+            if (!data.results || data.results.length === 0) {
+                hasMore = false;
+            } else {
+                allStations = allStations.concat(data.results);
+                
+                if (data.metadata && data.metadata.resultset) {
+                    const total = data.metadata.resultset.count;
+                    hasMore = allStations.length < total;
+                    offset += limit;
+                } else {
+                    hasMore = data.results.length === limit;
+                    offset += limit;
+                }
+            }
+            
+            if (allStations.length > 10000) {
+                hasMore = false;
+            }
+        }
         
-        if (!data.results || data.results.length === 0) {
+        if (allStations.length === 0) {
             throw new Error('Nie znaleziono żadnych stacji');
         }
         
-        const searchTerm = location.toLowerCase();
-        const filteredStations = data.results.filter(station => 
-            station.name && station.name.toLowerCase().includes(searchTerm)
-        );
-        
-        if (filteredStations.length === 0) {
-            throw new Error(`Nie znaleziono stacji zawierających "${location}"`);
-        }
-        
-        displayResults(filteredStations.slice(0, 50));
+        displayResults(allStations);
     } catch (err) {
-        showError(err.message || 'Wystąpił błąd podczas wyszukiwania');
+        showError(err.message || 'Wystąpił błąd podczas pobierania danych');
     } finally {
         hideLoading();
     }
@@ -63,18 +74,12 @@ function displayResults(stations) {
         const name = station.name || 'N/A';
         const latitude = station.latitude ? station.latitude.toFixed(4) : 'N/A';
         const longitude = station.longitude ? station.longitude.toFixed(4) : 'N/A';
-        const elevation = station.elevation ? station.elevation.toFixed(1) : 'N/A';
-        const mindate = station.mindate || 'N/A';
-        const maxdate = station.maxdate || 'N/A';
 
         row.innerHTML = `
             <td>${id}</td>
             <td>${name}</td>
             <td>${latitude}</td>
             <td>${longitude}</td>
-            <td>${elevation}</td>
-            <td>${mindate}</td>
-            <td>${maxdate}</td>
         `;
 
         tableBody.appendChild(row);
@@ -102,12 +107,6 @@ function hideMessages() {
     results.style.display = 'none';
 }
 
-searchBtn.addEventListener('click', () => {
-    searchStations(stationInput.value);
-});
-
-stationInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        searchStations(stationInput.value);
-    }
+loadBtn.addEventListener('click', () => {
+    loadAllStations();
 });

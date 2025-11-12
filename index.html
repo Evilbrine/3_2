@@ -8,16 +8,10 @@
 </head>
 <body>
     <div class="container">
-        <h1>Wyszukiwarka stacji pogodowych NOAA</h1>
+        <h1>Stacje klimatyczne NOAA</h1>
         
         <div class="search-box">
-            <input 
-                type="text" 
-                id="stationInput" 
-                placeholder="Wpisz nazwę lokalizacji (np. New York, Warsaw, London)..."
-                autocomplete="off"
-            >
-            <button id="searchBtn">Szukaj</button>
+            <button id="loadBtn">Pobierz wszystkie stacje</button>
         </div>
 
         <div id="loading" class="loading" style="display: none;">
@@ -27,17 +21,14 @@
         <div id="error" class="error" style="display: none;"></div>
 
         <div id="results" style="display: none;">
-            <h2>Wyniki wyszukiwania - stacje NOAA</h2>
+            <h2>Lista stacji NOAA</h2>
             <table>
                 <thead>
                     <tr>
-                        <th>ID stacji</th>
-                        <th>Nazwa</th>
-                        <th>Szerokość geogr.</th>
-                        <th>Długość geogr.</th>
-                        <th>Wysokość (m)</th>
-                        <th>Data rozpoczęcia</th>
-                        <th>Data zakończenia</th>
+                        <th>Station ID</th>
+                        <th>Name</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
