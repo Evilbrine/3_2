@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REST Countries API - Wyszukiwanie po stolicy</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Wyszukiwarka krajów według stolicy</h1>
+        
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="capitalInput" 
+                placeholder="Wpisz nazwę stolicy (np. Warsaw, London, Paris)..."
+                autocomplete="off"
+            >
+            <button id="searchBtn">Szukaj</button>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            Ładowanie...
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="results" style="display: none;">
+            <h2>Wyniki wyszukiwania</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Capital</th>
+                        <th>Population</th>
+                        <th>Region</th>
+                        <th>Subregion</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
