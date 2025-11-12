@@ -17,10 +17,11 @@ This is a web application that fetches climate station data from the NOAA Climat
   - Latitude
   - Longitude
 - Responsive design with gradient background
-- Error handling for API failures
+- Error handling for API failures and rate limits
 - Loading indicator during API calls
-- Automatic pagination to retrieve all stations (up to 10,000 for safety)
-- Multiple API requests batched automatically
+- Automatic pagination to retrieve all stations (~27,000 total)
+- Multiple API requests batched automatically with rate limiting
+- 250ms delay between requests to respect API limits
 
 ## Project Structure
 ```
@@ -64,13 +65,15 @@ The application uses the NOAA CDO Web Services API:
 
 ## User Guide
 1. Click "Pobierz wszystkie stacje" (Load all stations) button
-2. Wait for the data to load (may take 10-30 seconds for all stations)
+2. Wait for the data to load (may take 30-90 seconds for all ~27,000 stations)
 3. View climate station information in the table below
-4. Results show all available stations from the NOAA database (up to 10,000)
+4. Results show all available stations from the NOAA database
 5. Data includes station ID, name, latitude, and longitude
 
 ## Technical Notes
 - The app uses pagination to fetch all stations from NOAA API
 - Each page contains up to 1000 stations
 - Multiple API requests are made automatically until all data is retrieved
-- Safety limit set at 10,000 stations to prevent excessive requests
+- 250ms delay between requests to respect NOAA rate limits (5 req/sec)
+- Total of ~27 API calls to retrieve all stations
+- Handles equatorial stations (latitude/longitude = 0) correctly

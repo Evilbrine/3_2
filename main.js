@@ -27,6 +27,9 @@ async function loadAllStations() {
                 if (response.status === 401) {
                     throw new Error('Błąd autoryzacji - sprawdź token VITE_NOAA_TOKEN');
                 }
+                if (response.status === 429) {
+                    throw new Error('Przekroczono limit zapytań API. Spróbuj ponownie później.');
+                }
                 throw new Error(`Błąd podczas pobierania danych (${response.status})`);
             }
 
@@ -47,9 +50,7 @@ async function loadAllStations() {
                 }
             }
             
-            if (allStations.length > 10000) {
-                hasMore = false;
-            }
+            await new Promise(resolve => setTimeout(resolve, 250));
         }
         
         if (allStations.length === 0) {
@@ -72,8 +73,12 @@ function displayResults(stations) {
         
         const id = station.id || 'N/A';
         const name = station.name || 'N/A';
-        const latitude = station.latitude ? station.latitude.toFixed(4) : 'N/A';
-        const longitude = station.longitude ? station.longitude.toFixed(4) : 'N/A';
+        const latitude = (station.latitude !== undefined && station.latitude !== null) 
+            ? station.latitude.toFixed(4) 
+            : 'N/A';
+        const longitude = (station.longitude !== undefined && station.longitude !== null) 
+            ? station.longitude.toFixed(4) 
+            : 'N/A';
 
         row.innerHTML = `
             <td>${id}</td>
