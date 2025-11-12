@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         resultsBody.innerHTML = "";
         errorContainer.textContent = "";
         const apiUrl =
-            "https://corsproxy.io/?https://www.ncei.noaa.gov/cdo-web/api/v2/locations?limit=50";
+            "https://corsproxy.io/?https://www.ncei.noaa.gov/cdo-web/api/v2/datasets?limit=5&offset=6";
         try {
             const response = await fetch(apiUrl, {
                 headers: {
@@ -31,12 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            data.results.forEach((location) => {
+            data.results.forEach((dataset) => {
                 const row = document.createElement("tr");
-                const id = location.id || "Brak danych";
-                const name = location.name || "Brak danych";
-                const mindate = location.mindate || "Brak danych";
-                const datacoverage = location.datacoverage || "Brak danych";
+                const id = dataset.id || "Brak danych";
+                const name = dataset.name || "Brak danych";
+                const mindate = dataset.mindate || "Brak danych";
+                const datacoverage = dataset.datacoverage || "Brak danych";
 
                 row.innerHTML = `
                     <td>${id}</td>
