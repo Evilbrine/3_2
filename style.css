@@ -52,7 +52,7 @@ h2 {
     border-color: #667eea;
 }
 
-#searchBtn {
+#fetchButton {
     padding: 12px 30px;
     font-size: 16px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -63,12 +63,12 @@ h2 {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-#searchBtn:hover {
+#fetchButton:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
 }
 
-#searchBtn:active {
+#fetchButton:active {
     transform: translateY(0);
 }
 

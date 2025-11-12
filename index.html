@@ -1,42 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOAA Stations - Wyszukiwarka stacji pogodowych</title>
-    <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-    <div class="container">
-        <h1>Stacje klimatyczne NOAA</h1>
-        
-        <div class="search-box">
-            <button id="loadBtn">Pobierz wszystkie stacje</button>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Stacje pogodowe NOAA</title>
+        <script src="main.js" defer></script>
+        <link rel="stylesheet" href="/style.css" />
+    </head>
+
+    <body>
+        <div class="container">
+            <h1>Pobierz stacje pogodowe NOAA</h1>
+            <div>
+                <button id="fetchButton">Pobierz dane</button>
+            </div>
+
+            <div id="errorContainer" style="color: red; margin-top: 10px"></div>
         </div>
+        <h2>Wyniki:</h2>
 
-        <div id="loading" class="loading" style="display: none;">
-            Ładowanie...
-        </div>
-
-        <div id="error" class="error" style="display: none;"></div>
-
-        <div id="results" style="display: none;">
-            <h2>Lista stacji NOAA</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Station ID</th>
-                        <th>Name</th>
-                        <th>Latitude</th>
-                        <th>Longitude</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody">
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <script type="module" src="/main.js"></script>
-</body>
+        <table border="1" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Station ID</th>
+                    <th>Name</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+        </table>
+    </body>
 </html>
