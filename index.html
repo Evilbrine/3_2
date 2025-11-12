@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REST Countries API - Wyszukiwanie po stolicy</title>
+    <title>NOAA Stations - Wyszukiwarka stacji pogodowych</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <div class="container">
-        <h1>Wyszukiwarka krajów według stolicy</h1>
+        <h1>Wyszukiwarka stacji pogodowych NOAA</h1>
         
         <div class="search-box">
             <input 
                 type="text" 
-                id="capitalInput" 
-                placeholder="Wpisz nazwę stolicy (np. Warsaw, London, Paris)..."
+                id="stationInput" 
+                placeholder="Wpisz nazwę lokalizacji (np. New York, Warsaw, London)..."
                 autocomplete="off"
             >
             <button id="searchBtn">Szukaj</button>
@@ -27,15 +27,17 @@
         <div id="error" class="error" style="display: none;"></div>
 
         <div id="results" style="display: none;">
-            <h2>Wyniki wyszukiwania</h2>
+            <h2>Wyniki wyszukiwania - stacje NOAA</h2>
             <table>
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Capital</th>
-                        <th>Population</th>
-                        <th>Region</th>
-                        <th>Subregion</th>
+                        <th>ID stacji</th>
+                        <th>Nazwa</th>
+                        <th>Szerokość geogr.</th>
+                        <th>Długość geogr.</th>
+                        <th>Wysokość (m)</th>
+                        <th>Data rozpoczęcia</th>
+                        <th>Data zakończenia</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
